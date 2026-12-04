@@ -1,0 +1,37 @@
+// Supplied by Kolibrio. Keep field names and numbers aligned with their service.
+syntax = "proto3";
+
+package release;
+
+// Sends a transaction and returns the release time a searcher reports for it.
+//
+// Calls need the same "authorization: Bearer <access token>" metadata as the
+// packet streams.
+service ReleaseService {
+  // Sends one transaction and waits for the searcher reply until the call
+  // deadline, at most 1 second. Ends with DEADLINE_EXCEEDED when no reply
+  // came in time. The transaction is processed either way.
+  rpc SendPacketWithRelease (Packet) returns (SendPacketWithReleaseResponse) {}
+}
+
+message Packet {
+  // Signed transaction in wire format.
+  bytes data = 1;
+  Meta meta = 2;
+}
+
+message Meta {
+  string revshare_address = 1;
+  uint32 data_provider_id = 2;
+  string api_key = 3;
+  uint32 expiry_ms = 4;
+  bool mev_protected = 5;
+}
+
+message SendPacketWithReleaseResponse {
+  // Signature of the transaction, base58.
+  string hash = 1;
+  // Release time reported by the searcher, unix milliseconds. -1 when the
+  // searcher reported none.
+  int64 timestamp = 2;
+}

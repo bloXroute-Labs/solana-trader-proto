@@ -1,7 +1,7 @@
 PB_GO_IMAGE_NAME=bloxroute/bdn-protobuf:v3.19.3-go
 
 .PHONY: all test integration fmt
-.PHONY: proto proto-build-gw proto-build-swagger proto-build-api proto-build-common-go
+.PHONY: proto proto-build-gw proto-build-swagger proto-build-api proto-build-common-go proto-build-release-go
 .PHONY: proto-docker proto-docker-push-go proto-docker-build-go proto-docker-push-js proto-docker-build-js
 .PHONY: cred-github cred-solana data-accounts environment-dev
 
@@ -36,6 +36,15 @@ proto-build-api-jito:
 	docker run -v $(CURDIR)/mev-protos-go:/go/protobuf/out \
 			   -v $(CURDIR)/proto/mev-protos:/go/protobuf/in $(PB_GO_IMAGE_NAME) \
 		protoc --go_out=../out --go_opt=paths=source_relative  --go-grpc_out=../out --go-grpc_opt=paths=source_relative auth.proto block.proto block_engine.proto bundle.proto packet.proto relayer.proto searcher.proto shared.proto shredstream.proto trace_shred.proto
+
+proto-build-release-go:
+	mkdir -p mev-protos-go/release
+	protoc -I proto/mev-protos \
+		--go_out=mev-protos-go/release --go_opt=paths=source_relative \
+		--go_opt=Mrelease.proto=github.com/bloXroute-Labs/solana-trader-proto/mev-protos-go/release \
+		--go-grpc_out=mev-protos-go/release --go-grpc_opt=paths=source_relative \
+		--go-grpc_opt=Mrelease.proto=github.com/bloXroute-Labs/solana-trader-proto/mev-protos-go/release \
+		proto/mev-protos/release.proto
 
 proto-build-api-python:
 	protoc \
